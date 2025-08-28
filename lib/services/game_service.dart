@@ -105,11 +105,13 @@ class GameService {
         ),
       );
 
-      print('🎲 Found choice: ${choice?.id}, next scene: ${choice?.nextSceneId}');
+      print(
+          '🎲 Found choice: ${choice?.id}, next scene: ${choice?.nextSceneId}');
 
       if (choice != null && choice.id.isNotEmpty) {
         // Apply stat changes
-        print('📊 Before: Trust=${_gameState.communityTrust}, Score=${_gameState.milScore}, Integrity=${_gameState.personalIntegrity}');
+        print(
+            '📊 Before: Trust=${_gameState.communityTrust}, Score=${_gameState.milScore}, Integrity=${_gameState.personalIntegrity}');
         _gameState.communityTrust += choice.statChanges.communityTrust;
         _gameState.milScore += choice.statChanges.milScore;
         _gameState.personalIntegrity += choice.statChanges.personalIntegrity;
@@ -119,7 +121,8 @@ class GameService {
         _gameState.milScore = _gameState.milScore.clamp(0, 99999);
         _gameState.personalIntegrity =
             _gameState.personalIntegrity.clamp(0, 100);
-        print('📊 After: Trust=${_gameState.communityTrust}, Score=${_gameState.milScore}, Integrity=${_gameState.personalIntegrity}');
+        print(
+            '📊 After: Trust=${_gameState.communityTrust}, Score=${_gameState.milScore}, Integrity=${_gameState.personalIntegrity}');
 
         // Move to next scene if available
         if (scene.nextSceneId != null) {
