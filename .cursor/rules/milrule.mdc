@@ -1,0 +1,548 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+we are doing this idea:Of course.  You need the complete blueprint of the game's soul—its narrative, its logic, its text—so the development team can focus on bringing it to life without ambiguity.
+
+This document contains all the generated content for a demo-worthy version of **TruthForge**. It is designed to be engine-agnostic and ready for direct implementation.
+
+---
+
+## **truth: The Complete Content & Game Design Document (v2.0 - Production Ready)**
+
+### **Production Overview**
+This enhanced document includes:
+- **Unique Identifiers (IDs)** for all content pieces for easy AI parsing and database structuring
+- **Formal Asset List** with specific production requirements
+- **Detailed Animation Logic** with technical parameters
+- **Character Bible** for consistent personality and visual design
+
+---
+
+## **Part 0: Character Bible & Asset Definitions**
+
+### **0.1. Character Bible**
+
+**Character ID: CHAR_Mentor** | **Name: Sankofa**
+- **Role:** The player's guide to MIL (Media and Information Literacy)
+- **Personality:** Wise, calm, encouraging, speaks in clear analogies. Never gives the answer directly, but helps the player find it through thoughtful questions.
+- **Visual Cue:** Wears glasses, has a gentle smile, often holds a book or tablet. Age: 50s, warm skin tone, short curly hair with hints of gray.
+- **Dialogue Style:** "Remember when you learned to ride a bicycle? You didn't just watch others—you practiced, fell, learned balance..."
+
+**Character ID: CHAR_Auntie** | **Name: Auntie Joyce**
+- **Role:** Represents a well-meaning but misinformed family member
+- **Personality:** Warm, caring, slightly naive, trusts information from friends over official sources. Quick to share "helpful" information.
+- **Visual Cue:** Often seen with a phone in hand, avatar has a big, warm smile. Age: 60s, colorful headscarf, expressive hand gestures when speaking.
+- **Dialogue Style:** "Oh honey, I just read this amazing article from my friend! You HAVE to see this!"
+
+**Character ID: CHAR_MarketWoman** | **Name: Mama Kofi**
+- **Role:** Ghanaian market vendor, represents community wisdom
+- **Personality:** Practical, hardworking, community-focused, skeptical of outsiders but trusting of verified information.
+- **Visual Cue:** Colorful traditional clothing, headscarf, confident posture. Often holding fresh produce or counting money.
+- **Dialogue Style:** "Child, in this market we check everything twice. Your grandmother taught me that."
+
+**Character ID: CHAR_YoungMan** | **Name: Kofi Junior**
+- **Role:** Young community member, represents the next generation
+- **Personality:** Curious but impressionable, tech-savvy but sometimes gullible to viral content.
+- **Visual Cue:** Casual modern clothing, phone always visible, youthful energy with occasional worried expressions.
+- **Dialogue Style:** "I saw this on TikTok, everyone was sharing it! Can't be wrong if everyone agrees, right?"
+
+**Character ID: CHAR_ProfessorAnya** | **Name: Professor Anya Mensah**
+- **Role:** Respected historian and educator
+- **Personality:** Intellectual, composed under pressure, passionate about truth and education.
+- **Visual Cue:** Professional attire, thoughtful expression, often surrounded by books or academic setting.
+- **Dialogue Style:** "History teaches us that truth, like gold, must be carefully refined from the ore of information."
+
+### **0.2. Animation Logic Specifications**
+
+**Animation ID: ANIM_TrustBar_Increase_Positive**
+- **Target:** UI_TrustBar_Fill
+- **Duration:** 1.2 seconds
+- **Action 1 (Fill):** Linear fill from current to target value
+- **Action 2 (Color):** Smooth lerp from current color to bright green (#00FF88)
+- **Action 3 (Glow):** Add soft green glow effect with 5px radius, pulsing at 2Hz
+- **Action 4 (Particles):** Emit 8-12 small sparkle particles upward from bar
+- **Easing:** EaseOutCubic
+
+**Animation ID: ANIM_TrustBar_Drain_Negative**
+- **Target:** UI_TrustBar_Fill
+- **Duration:** 0.75 seconds
+- **Action 1 (Drain):** Decrease fill amount from current to target value
+- **Action 2 (Color):** Lerp color from current to red (#FF4444)
+- **Action 3 (Shake):** Apply screen shake with intensity 3px, frequency 15Hz
+- **Action 4 (Glitch):** 20% chance per frame of RGB split effect (2px offset)
+- **Easing:** EaseInCubic
+
+**Animation ID: ANIM_Stat_Increase**
+- **Target:** UI_MILScore_CircularBar
+- **Duration:** 0.8 seconds
+- **Action 1 (Fill):** Circular progress fill animation
+- **Action 2 (Particles):** Radial burst of 15-20 particles outward
+- **Action 3 (Sound):** Play SFX_Stat_Increase
+- **Easing:** EaseOutBack
+
+**Animation ID: ANIM_Scene_Transition**
+- **Target:** Scene Container
+- **Duration:** 0.4 seconds
+- **Action 1 (Fade):** Fade out current scene to 0% opacity
+- **Action 2 (Wipe):** Horizontal wipe transition with soft edge
+- **Action 3 (Scale):** Subtle 2% scale down then back to normal
+- **Easing:** EaseInOutQuad
+
+**Animation ID: ANIM_Character_Emotion_Change**
+- **Target:** Character Avatar
+- **Duration:** 0.6 seconds
+- **Action 1 (Expression):** Blend facial expression from neutral to target
+- **Action 2 (Body):** Subtle posture adjustment (slump for sad, straighten for happy)
+- **Action 3 (Glow):** Emotional aura (green for positive, red for negative)
+- **Easing:** EaseOutQuad
+
+### **0.3. Asset Production List**
+
+| Asset ID | Asset Type | Description | Dimensions | Format | Priority |
+|----------|------------|-------------|------------|--------|----------|
+| BG_Splash_Animated | Background | Truth logo with gear and leaf merging | 1080x1920 | MP4/PNG Sequence | Critical |
+| BG_Menu_Calming | Background | Balanced information ecosystem with clean data streams | 1080x1920 | PNG | Critical |
+| BG_Market_Vibrant | Background | Bustling Ghanaian market, sunny and colorful | 1080x1920 | PNG | High |
+| BG_Market_Tense | Background | Same market with desaturated colors, blue-grey filter, rain effect | 1080x1920 | PNG | High |
+| BG_University_Social | Background | Social media feed interface | 1080x1920 | PNG | High |
+| BG_Blog_Flashy | Background | Bright, flashy health blog layout with blinking elements | 1080x1920 | PNG | High |
+| BG_LivingRoom_Cozy | Background | Animated living room with warm lighting | 1080x1920 | PNG | High |
+| BG_WhatsApp_Chat | Background | WhatsApp-style chat interface | 1080x1920 | PNG | Medium |
+| CHAR_Mentor_Neutral | Character Sprite | Sankofa in neutral pose | 256x256 | PNG | Critical |
+| CHAR_Mentor_Wise | Character Sprite | Sankofa with thoughtful expression | 256x256 | PNG | Critical |
+| CHAR_Auntie_Joyful | Character Sprite | Auntie Joyce with warm smile | 256x256 | PNG | High |
+| CHAR_Auntie_Worried | Character Sprite | Auntie Joyce looking concerned | 256x256 | PNG | High |
+| CHAR_MarketWoman_Neutral | Character Sprite | Mama Kofi in confident pose | 256x256 | PNG | High |
+| CHAR_MarketWoman_Cheerful | Character Sprite | Mama Kofi celebrating | 256x256 | PNG | High |
+| CHAR_MarketWoman_Distraught | Character Sprite | Mama Kofi looking worried | 256x256 | PNG | High |
+| CHAR_YoungMan_Curious | Character Sprite | Kofi Junior looking curious | 256x256 | PNG | High |
+| CHAR_YoungMan_Worried | Character Sprite | Kofi Junior anxious | 256x256 | PNG | High |
+| CHAR_ProfessorAnya_Confident | Character Sprite | Professor Anya composed | 256x256 | PNG | High |
+| CHAR_ProfessorAnya_Sad | Character Sprite | Professor Anya distressed | 256x256 | PNG | High |
+| UI_TrustBar_Background | UI Element | Trust bar container with gradient | 800x60 | PNG | Critical |
+| UI_TrustBar_Fill | UI Element | Animated fill for trust bar | 800x60 | PNG | Critical |
+| UI_MILScore_Circular | UI Element | Circular XP/progress indicator | 120x120 | PNG | Critical |
+| UI_ChoiceButton_Primary | UI Element | Main choice button with emoji support | 600x80 | PNG | Critical |
+| UI_ChoiceButton_Secondary | UI Element | Alternative choice button | 600x80 | PNG | Critical |
+| UI_Artifact_Popup | UI Element | Reward popup with glow effect | 900x600 | PNG | High |
+| UI_StatChange_Overlay | UI Element | Floating stat change indicator | 200x60 | PNG | High |
+| ARTIFACT_TruthShield | Infographic | 3-step verification process | 1080x1920 | PNG | High |
+| ARTIFACT_DeepfakeKit | Checklist | Deepfake detection checklist | 1080x1920 | PNG | High |
+| ARTIFACT_EmotionalShield | Infographic | Clickbait recognition guide | 1080x1920 | PNG | High |
+| ARTIFACT_HarmonyMessage | Template | Community sharing template | 1080x1920 | PNG | Medium |
+| ARTIFACT_SourceSorter | Flowchart | Source credibility ranking | 1080x1920 | PNG | Medium |
+| SFX_UI_Click_Positive | Audio | Clean, soft pop/click sound | - | WAV/MP3 | Critical |
+| SFX_UI_Click_Negative | Audio | Dull thud sound | - | WAV/MP3 | Critical |
+| SFX_Stat_Increase | Audio | Rising cheerful chime | - | WAV/MP3 | Critical |
+| SFX_Stat_Decrease | Audio | Descending dissonant buzz | - | WAV/MP3 | Critical |
+| SFX_Artifact_Unlock | Audio | Magical shimmering reveal | - | WAV/MP3 | High |
+| SFX_Mission_Success | Audio | Short triumphant fanfare | - | WAV/MP3 | High |
+| SFX_Mission_Fail | Audio | Low melancholic tune | - | WAV/MP3 | High |
+| SFX_Notification_Appear | Audio | Subtle swoosh/bloop | - | WAV/MP3 | Medium |
+| SFX_Rumor_Spread | Audio | Multiple notification sounds | - | WAV/MP3 | Medium |
+| SFX_Truth_Reveal | Audio | Magical revelation sound | - | WAV/MP3 | Medium |
+
+---
+
+### **Part 1: High-Level Game Concept**
+
+**1.1. Game Title:**
+`TruthForge`
+
+**1.2. Tagline:**
+`Don't just consume media. Forge the truth.`
+
+**1.3. Core Premise:**
+A mobile-first, decision-driven narrative game where players step into the shoes of a budding "Information Architect." Through visually engaging, animated scenarios inspired by real-world events, players learn to identify, analyze, and counter misinformation. The game's primary goal is to solve the MIL "awareness problem" by introducing the concept in a tangible, empowering way. Every choice has consequences, and every victory generates real-world, shareable resources (Artifacts) to help their own communities.
+
+**1.4. Player Role & Goal:**
+The player is an **Information Architect**. Their goal is to progress through missions, rebuild "Community Trust," level up their own "MIL Score," and build a collection of powerful Artifacts to use and share in the real world.
+
+**1.5. Core Gameplay Loop:**
+`SCENARIO` -> `CHOICE` -> `CONSEQUENCE (Visual & Stat)` -> `MIL LESSON` -> `REWARD (Stats & Artifact)`
+
+---
+
+### **Part 2: Core Systems & Mechanics Content**
+
+**2.1. Player Stats System**
+
+*   **Community Trust:** (Range: 0-100)
+    *   **Description:** Represents the health and resilience of the community's information ecosystem in the current mission. High trust means people rely on good information; low trust means panic and rumors dominate.
+    *   **UI Display:** A prominent green-to-red bar at the top of the screen.
+*   **MIL Score (XP):** (Range: 0-∞, with levels)
+    *   **Description:** The player's personal experience points in Media and Information Literacy. Earned by making wise choices. Leveling up unlocks new "Truth Tools" and more complex missions.
+    *   **UI Display:** An XP bar, possibly circular around the player's profile icon.
+*   **Personal Integrity:** (Range: 0-100)
+    *   **Description:** A hidden or secondary stat. Measures whether the player chooses the ethical path versus the easy or manipulative one. Some choices might boost Community Trust in the short term but lower Integrity.
+    *   **UI Display:** Not always visible, but revealed in mission summaries.
+
+**2.2. MIL Competencies (Mapped to Game Actions)**
+
+*   **Access & Comprehension:** In-game action: `Investigate` - Finding hidden clues or seeking out primary sources within a scenario.
+*   **Evaluation & Verification:** In-game action: `Verify` - Using tools to check facts, cross-reference sources, or spot signs of manipulation.
+*   **Creation & Expression:** In-game action: `Create` - Crafting a counter-narrative, a calming message, or a shareable fact-based resource.
+*   **Rights & Responsibilities (Digital Citizenship):** In-game action: `Report / Support` - Making ethical choices about flagging harmful content or supporting a victim of misinformation.
+
+**2.3. Artifact System**
+
+Artifacts are tangible, shareable rewards generated upon successful mission completion. They are stored in the "Artifact Gallery."
+
+*   **Artifact Gallery UI Text:**
+    *   `Title:` "My Artifact Gallery"
+    *   `Subtitle:` "Tools you've forged. Share them to build trust in your community."
+*   **List of Initial Artifacts:**
+    1.  `Truth Shield: 3 Steps to Verify Info` (Infographic)
+    2.  `Deepfake Detective Kit` (Checklist)
+    3.  `Emotional Shield Guide` (Infographic on spotting clickbait)
+    4.  `Community Harmony Message` (Template text to share in groups)
+    5.  `The Source Sorter` (A simple flowchart for ranking source credibility)
+
+---
+
+### **Part 3: User Flow, Onboarding & UI Text**
+
+**3.1. Splash Screen**
+*   **Visual:** The Truth logo animating into place. A gear and a leaf merging.
+*   **Text:** `Truth`
+
+**3.2. Main Menu**
+*   **Visual:** A calm, animated background showing a balanced information ecosystem (e.g., clean data streams, healthy community icons).
+*   **Buttons:**
+    *   `Start New Journey`
+    *   `Continue Journey`
+    *   `Artifact Gallery`
+    *   `Settings`
+
+**3.3. Settings Menu**
+*   `Title:` "Settings"
+*   `Options:`
+    *   `Music Volume` (Slider)
+    *   `Sound FX Volume` (Slider)
+    *   `Clear Data` (Button with confirmation pop-up)
+    *   `Credits` (Button)
+    *   `Privacy Policy` (Button)
+
+**3.4. Onboarding Mission (Mission 0: The First Ripple)** | **Mission ID: M00**
+This mission is the tutorial and directly addresses the MIL awareness problem.
+
+*   **Scene ID: M00_S01** | **Visual:** BG_LivingRoom_Cozy with CHAR_Auntie_Joyful holding phone, WhatsApp notification animation.
+*   **Narrator Text:** `Your favorite Auntie forwards you a message in the family group chat: "AMAZING NEWS! Drinking blended onions with honey cures all viruses instantly! Share this to save a life!"`
+*   **Scene ID: M00_S02** | **Choice Options:**
+    *   **Choice ID: M00_C01** | `❤️ Share Immediately`
+    *   **Choice ID: M00_C02** | `🤔 Hmm, Let's Check This`
+    *   **Choice ID: M00_C03** | `🙄 Ignore`
+*   **Scene ID: M00_S03a** | **Trigger:** Player selects M00_C01
+    *   **Visual:** ANIM_Rumor_Spread - message multiplies with CHAR_Auntie_Worried and multiple worried avatars. ANIM_TrustBar_Drain_Negative.
+    *   **Narrator Text:** `The message spreads like wildfire. Later, you hear some elderly neighbors got sick from trying the "cure" and not going to the doctor. Your good intentions accidentally caused harm.`
+    *   **Stat Change:** `Community Trust -20, MIL Score +5, Personal Integrity -15`
+*   **Scene ID: M00_S03b** | **Trigger:** Player selects M00_C02
+    *   **Visual:** Magnifying glass animation scanning message, "UNVERIFIED" stamp. ANIM_TrustBar_Increase_Positive.
+    *   **Narrator Text:** `You do a quick search and find articles from health organizations debunking the claim. You saved your family from a dangerous rumor.`
+    *   **Stat Change:** `Community Trust +10, MIL Score +10, Personal Integrity +5`
+*   **Scene ID: M00_S04** | **The MIL Reveal:**
+    *   **Visual:** Screen brightens with ANIM_Scene_Transition, CHAR_Mentor_Wise appears.
+    *   **Mentor Text:** `"The challenge you just faced is something we all see every day. The skill you used to navigate it... that's called **Media and Information Literacy (MIL)**."`
+    *   **Mentor Text:** `"MIL is your shield and your toolkit. It helps you Access, Evaluate, and Create information wisely. It's how we protect ourselves and our communities."`
+    *   **Mentor Text:** `"You have the potential to be an Information Architect. Ready to begin your journey?"`
+    *   **Button:** `I'm Ready!` | **Next Mission:** M01
+
+---
+
+### **Part 4: Mission Pack #1 Content (3 Full Missions)**
+
+#### **Mission 1: The Tomato Scare** | **Mission ID: M01**
+*   **MIL Focus:** Evaluation & Verification | **Unlock Requirement:** Complete M00
+*   **Setting:** Vibrant Ghanaian market | **Initial Trust:** 90%
+*   **Scene ID: M01_S01** | **Visual:** BG_Market_Vibrant with bustling animation, UI_TrustBar shows 90%.
+*   **Narrator Text:** `The Makola market is the heart of the community. But today, a strange buzz is in the air.`
+*   **Scene ID: M01_S02** | **Visual:** ANIM_Scene_Transition to BG_Market_Tense, CHAR_MarketWoman_Neutral and CHAR_YoungMan_Worried whispering.
+*   **Narrator Text:** `You overhear them: "The tomatoes... they're poisoned! By outsiders! Don't buy them!" Panic starts to ripple through the stalls.`
+*   **Scene ID: M01_S03** | **Choice Options:**
+    *   **Choice ID: M01_C01** | `🔍 Investigate & Verify` | **Correct Choice**
+    *   **Choice ID: M01_C02** | `📢 Share the Warning`
+    *   **Choice ID: M01_C03** | `🤷 Ignore It`
+*   **Scene ID: M01_S04a** | **Trigger:** Player selects M01_C01
+    *   **Visual:** Radio tower broadcasting animation with calming waves, BG_Market_Vibrant returns, CHAR_MarketWoman_Cheerful and CHAR_YoungMan_Curious cheering. ANIM_TrustBar_Increase_Positive to 100%, ANIM_Stat_Increase.
+    *   **Narrator Text:** `You check trusted local news. The broadcast confirms: 'The tomato rumor is FALSE.' Trust is restored! Your verification saved the market.`
+    *   **MIL Lesson:** `That was **EVALUATION**. A core MIL skill! You checked the source before acting.`
+    *   **Stat Change:** `Community Trust +10 (to 100%), MIL Score +15, Personal Integrity +5`
+    *   **Artifact Unlocked:** ARTIFACT_TruthShield with ANIM_Artifact_Unlock
+*   **Scene ID: M01_S04b** | **Trigger:** Player selects M01_C02
+    *   **Visual:** Rain animation starts, stalls empty, CHAR_MarketWoman_Distraught and CHAR_YoungMan_Worried looking distraught. ANIM_TrustBar_Drain_Negative to red.
+    *   **Narrator Text:** `You spread the warning. The market empties as panic takes over. Vendors lose their income, and a false rumor causes real harm.`
+    *   **MIL Lesson:** `Without **VERIFICATION**, even good intentions can spread damage. MIL protects communities from this.`
+    *   **Stat Change:** `Community Trust -30, MIL Score +5, Personal Integrity -10`
+*   **Next Mission:** M02
+
+---
+
+#### **Mission 2: The Doctored Photo** | **Mission ID: M02**
+*   **MIL Focus:** Digital Citizenship & Source Analysis | **Unlock Requirement:** Complete M01
+*   **Setting:** University social media feed | **Initial Trust:** 75%
+*   **Scene ID: M02_S01** | **Visual:** BG_University_Social with doctored photo prominently displayed, UI_TrustBar shows 75%.
+*   **Narrator Text:** `A photo is going viral in your university's student group. It appears to show Professor Anya, a respected historian, at a radical political rally from last night.`
+*   **Scene ID: M02_S02** | **Visual:** Doctored photo with visible manipulation artifacts (lighting inconsistencies, sharp edges), angry emoji reactions flying across screen.
+*   **Narrator Text:** `The caption reads: "Can't believe she's teaching our youth!" The comments are turning nasty. The university is "investigating." Her reputation is on the line.`
+*   **Scene ID: M02_S03** | **Choice Options:**
+    *   **Choice ID: M02_C01** | `🖼️ Reverse Image Search` | **Correct Choice**
+    *   **Choice ID: M02_C02** | `😡 Share with an Angry Comment`
+    *   **Choice ID: M02_C03** | `🚩 Report Post as Misinformation`
+*   **Scene ID: M02_S04a** | **Trigger:** Player selects M02_C01
+    *   **Visual:** Photo upload animation, comparison shows original charity bake sale photo next to fake rally photo. Angry emojis transform to thumbs-up and lightbulbs. "DEBUNKED" stamp animation.
+    *   **Narrator Text:** `You find the original photo from last year's charity event. Someone digitally inserted her into the rally photo. You post the evidence.`
+    *   **MIL Lesson:** `That was **SOURCE ANALYSIS**. You didn't just consume the image; you investigated its origin. That's advanced MIL.`
+    *   **Stat Change:** `Community Trust +20 (to 95%), MIL Score +20, Personal Integrity +10`
+    *   **Artifact Unlocked:** ARTIFACT_DeepfakeKit with ANIM_Artifact_Unlock
+*   **Scene ID: M02_S04b** | **Trigger:** Player selects M02_C02
+    *   **Visual:** Angry reactions intensify with ANIM_Rumor_Spread, news headline animation "Professor Suspended Amid Controversy," CHAR_ProfessorAnya_Sad appears.
+    *   **Narrator Text:** `Your share adds fuel to the fire. The online mob grows, and the university suspends her before the truth can come out. A reputation is unfairly damaged.`
+    *   **MIL Lesson:** `Digital citizenship means pausing before participating in an online mob. **RESPONSIBILITY** is a key part of MIL.`
+    *   **Stat Change:** `Community Trust -25, MIL Score +5, Personal Integrity -10`
+*   **Next Mission:** M03
+
+---
+
+#### **Mission 3: The Clickbait Cure** | **Mission ID: M03**
+*   **MIL Focus:** Recognizing Emotional Manipulation & Bias | **Unlock Requirement:** Complete M02
+*   **Setting:** Health & wellness blog | **Initial Trust:** 60%
+*   **Scene ID: M03_S01** | **Visual:** BG_Blog_Flashy with bright colors and flashy layout, UI_TrustBar shows 60%.
+*   **Narrator Text:** `While searching for health tips, you land on a popular blog. The headline is grabbing everyone's attention.`
+*   **Scene ID: M03_S02** | **Visual:** Large blinking headline with emojis: "😭 My Mom Almost Died... But This ONE ✨Miracle✨ Fruit CURED Her! Doctors Don't Want You To Know This!"
+*   **Narrator Text:** `The story is emotional and full of personal anecdotes, but lacks scientific sources. It's designed to make you feel hope and distrust doctors.`
+*   **Scene ID: M03_S03** | **Choice Options:**
+    *   **Choice ID: M03_C01** | `🧐 Read Critically for Bias` | **Correct Choice**
+    *   **Choice ID: M03_C02** | `💖 Share the Hopeful Story`
+    *   **Choice ID: M03_C03** | `💰 Click the Link to Buy the "Miracle" Powder`
+*   **Scene ID: M03_S04a** | **Trigger:** Player selects M03_C01
+    *   **Visual:** Animation highlights emotionally charged words ("Miracle", "HATE"), lack of source links, and prominent "Buy Now" button with ANIM_Scan_Lines.
+    *   **Narrator Text:** `You notice the tricks: strong emotional language, no links to studies, and a product for sale. This isn't health advice; it's a biased advertisement preying on people's hopes.`
+    *   **Visual:** Comment posted animation: "A reminder to everyone to consult doctors and look for scientific evidence. Be safe!" with like counter increasing.
+    *   **MIL Lesson:** `That was **BIAS DETECTION**. You recognized when content is designed to manipulate your emotions, not inform you. This is a crucial MIL defense.`
+    *   **Stat Change:** `Community Trust +15 (to 75%), MIL Score +25, Personal Integrity +10`
+    *   **Artifact Unlocked:** ARTIFACT_EmotionalShield with ANIM_Artifact_Unlock
+*   **Scene ID: M03_S04b** | **Trigger:** Player selects M03_C02
+    *   **Visual:** Post spreading animation with heart emojis, sick person avatar turning away from doctor avatar, holding miracle fruit instead.
+    *   **Narrator Text:** `Your share spreads the hopeful, but misleading, article. Some people might delay real medical treatment based on it, putting their health at risk.`
+    *   **MIL Lesson:** `Sharing without critical thought can have serious consequences, especially with health. **RESPONSIBLE CREATION** and sharing is what MIL teaches.`
+    *   **Stat Change:** `Community Trust -20, MIL Score +5, Personal Integrity -15`
+*   **Mission End:** Return to Main Menu with all artifacts unlocked.
+
+---
+
+### **Part 5: Art & Sound Direction**
+
+**5.1. Visual Style Guide**
+*   **Keywords:** Clean, Vibrant, 2D Vector, Friendly, Optimistic, Culturally Adaptive.
+*   **Inspiration:** Duolingo characters, Kurzgesagt-style infographics, modern mobile app UIs.
+*   **Color Palette:** Bright primary and secondary colors for positive states. Muted, desaturated colors and blue/grey filters for negative states.
+
+**5.2. Animation Style Guide**
+*   **Keywords:** Juicy, Responsive, Snappy, Non-intrusive, Purposeful.
+*   **Principles:** Every animation should provide feedback.
+    *   **Button Presses:** Subtle bounce/squash.
+    *   **Stat Changes:** Quick, satisfying bar fills or drains with particle effects (sparkles for good, glitches for bad).
+    *   **Scene Transitions:** Smooth fades or quick wipes.
+    *   **Character Emotions:** Simple, clear changes in facial expression and body posture (e.g., from neutral to worried, from sad to happy).
+
+**5.3. Sound Design (SFX List)**
+*   `UI_Click_Positive`: A clean, soft "pop" or "click".
+*   `UI_Click_Negative`: A duller "thud".
+*   `Stat_Increase`: A rising, cheerful chime (like leveling up).
+*   `Stat_Decrease`: A descending, slightly dissonant buzz or glitch sound.
+*   `Artifact_Unlock`: A magical, shimmering "reveal" sound.
+*   `Mission_Success`: A short, triumphant fanfare.
+*   `Mission_Fail`: A low, melancholic tune.
+*   `Notification_Appear`: A subtle "swoosh" or "bloop".
+
+**5.4. Music Direction**
+*   **Main Theme/Menu:** Lo-fi, thoughtful, and slightly determined. Music that encourages focus and contemplation.
+*   **In-Mission Music:** Very subtle, ambient background music that changes slightly in tone based on the state of Community Trust (e.g., more tense when trust is low, calmer when high).
+
+---
+This document provides a robust foundation for a demo that feels polished and complete. The AI developer can now proceed with implementation, knowing exactly what content, logic, and tone to build for every part of the experience.
+
+🎮 truth Visual Approach (BitLife + Light Animation)
+1. Core Loop (Still Text-Choice Driven)
+
+Scenario pops up → Player reads situation.
+
+Multiple choices appear → Player taps one.
+
+Consequence + feedback → Stats + artifacts change.
+
+(So BitLife mechanics remain, but presentation becomes more lively.)
+
+2. Visual Layer (Minimal Animations)
+
+Instead of paragraph-only screens, we add:
+
+Character avatars / icons
+
+Example: Villager NPC looking shocked when rumor spreads, calm when truth is restored.
+
+Simple 2D art (think “emoji-style” or vector cartoon).
+
+Background art
+
+Scene changes depending on mission (market, classroom, WhatsApp chat UI, radio station).
+
+Could be static + subtle animation (e.g., phone screen flickering when rumor spreads).
+
+Animated feedback for stats
+
+Trust bar increases with glowing effect.
+
+MIL score rises with sparkles.
+
+Negative outcomes = shaky red animation, sad community face.
+
+(These are lightweight animations, Unity or Flutter can handle them easily.)
+
+3. Blend of Text + Animation
+
+Example Mission (Mobile Gameplay Flow):
+
+Scene:
+
+Background = WhatsApp-like chat interface.
+
+NPC avatar sends rumor message.
+
+Text Prompt:
+
+“Someone posted that drinking salt water cures COVID-19. People are starting to share it.”
+
+Choices:
+
+🔍 Verify with health source
+
+📣 Share it
+
+✍️ Write counter-message
+
+🙈 Ignore
+
+Player selects.
+
+If “Verify”: NPCs nod, rumor message shrinks and fades. Trust bar glows green.
+
+If “Share”: rumor multiplies across screen (chat bubbles overflow). Trust drops in red.
+
+Feedback text overlay:
+
+“Good job! That was ‘evaluation.’ You checked the source before acting.”
+
+Artifact Unlocked Popup:
+
+A poster or checklist appears as a reward (can be saved/shared).
+
+4. Why This Works
+
+Keeps BitLife’s simplicity (decision trees, stats).
+
+Feels alive with minimal animation (so it’s not dry).
+
+Playable on mobile easily (low processing needs, no heavy 3D).
+
+Expandable to VR later by turning these “scenes” into immersive environments.
+
+✅ So basically, think of it as:
+
+BitLife's decision system + Duolingo's animated characters + feedback style + Simple mobile-friendly visuals (cartoonish, not resource-heavy).
+
+---
+
+## **Part 6: Technical Implementation Guide**
+
+### **6.1. Data Structure for AI Implementation**
+
+**Mission Database Structure:**
+```json
+{
+  "missions": {
+    "M00": {
+      "title": "The First Ripple",
+      "scenes": {
+        "M00_S01": {
+          "background": "BG_LivingRoom_Cozy",
+          "characters": ["CHAR_Auntie_Joyful"],
+          "narratorText": "...",
+          "nextScene": "M00_S02"
+        },
+        "M00_S02": {
+          "choices": {
+            "M00_C01": {
+              "text": "❤️ Share Immediately",
+              "nextScene": "M00_S03a",
+              "statChanges": {"trust": -20, "milScore": 5, "integrity": -15}
+            },
+            "M00_C02": {
+              "text": "🤔 Hmm, Let's Check This",
+              "nextScene": "M00_S03b",
+              "statChanges": {"trust": 10, "milScore": 10, "integrity": 5}
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+**Animation System Structure:**
+```json
+{
+  "animations": {
+    "ANIM_TrustBar_Increase_Positive": {
+      "target": "UI_TrustBar_Fill",
+      "duration": 1.2,
+      "actions": [
+        {"type": "fill", "easing": "EaseOutCubic"},
+        {"type": "color", "from": "current", "to": "#00FF88"},
+        {"type": "glow", "radius": 5, "frequency": 2},
+        {"type": "particles", "count": "8-12", "direction": "up"}
+      ]
+    }
+  }
+}
+```
+
+### **6.2. Implementation Priority Order**
+
+1. **Phase 1 (Core Framework):**
+   - Basic scene management system
+   - Choice button UI components
+   - Stat tracking (Trust, MIL Score, Integrity)
+   - Simple text display system
+
+2. **Phase 2 (Content Integration):**
+   - Implement M00 (tutorial mission)
+   - Add character sprites and basic animations
+   - Integrate sound effects and UI feedback
+
+3. **Phase 3 (Polish & Assets):**
+   - Add all background assets and character animations
+   - Implement complex animation sequences
+   - Add artifact system and gallery
+
+4. **Phase 4 (Advanced Features):**
+   - Multi-language support
+   - Accessibility features
+   - Performance optimizations for mobile
+
+### **6.3. Success Metrics**
+
+- **Engagement:** Average session time > 15 minutes
+- **Learning:** 70%+ players complete all 4 missions
+- **Retention:** 40%+ day-1 retention rate
+- **Sharing:** 20%+ of players share at least one artifact
+
+---
+
+**Ready for Production!** 🎮
+
+This enhanced document provides everything needed to build TruthForge v1.0. The structured IDs, asset specifications, and technical details ensure smooth development and consistent implementation across all platforms.
+

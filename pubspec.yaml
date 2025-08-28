@@ -1,0 +1,47 @@
+name: truthforge
+description: A mobile-first, decision-driven narrative game for Media and Information Literacy education.
+version: 2.0.0
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: ">=3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.2
+
+  # 3D Graphics and Game Engine
+  flame: ^1.16.0
+  vector_math: ^2.1.4
+
+  # Audio
+  flame_audio: ^2.10.0
+
+  # UI and Effects
+  lottie: ^3.1.2
+  shimmer: ^3.0.0
+
+  # Sensors and Input
+  sensors_plus: ^4.0.0
+
+  # Animation and Graphics
+  flutter_animate: ^4.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/audio/
+
+  # fonts:
+  #   - family: Roboto
+  #     fonts:
+  #       - asset: fonts/Roboto-Regular.ttf
+  #       - asset: fonts/Roboto-Bold.ttf
+  #         weight: 700
