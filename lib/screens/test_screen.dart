@@ -40,6 +40,8 @@ class TestScreen extends StatelessWidget {
                     '📝 Scene text: ${gameService.currentScene?.narratorText}');
                 print(
                     '🎯 Has choices: ${gameService.currentScene?.hasChoices}');
+                print(
+                    '🔗 Next scene: ${gameService.currentScene?.nextSceneId}');
 
                 if (context.mounted) {
                   Navigator.of(context).push(

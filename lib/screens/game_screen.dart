@@ -40,12 +40,14 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late AnimationController _backgroundController;
   late AnimationController _particleController;
   late AnimationController _trustPulseController;
+  late AnimationController _continuePulseController;
 
   late Animation<double> _sceneOpacity;
   late Animation<double> _characterBounce;
   late Animation<double> _backgroundScale;
   late Animation<double> _particleScale;
   late Animation<double> _trustGlow;
+  late Animation<double> _continueGlow;
 
   String _characterEmotion = 'neutral';
   List<FloatingMessage> _floatingMessages = [];
@@ -85,6 +87,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       vsync: this,
     );
 
+    _continuePulseController = AnimationController(
+      duration: const Duration(milliseconds: 2000),
+      vsync: this,
+    )..repeat(reverse: true); // Gentle pulsing animation
+
     _sceneOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _sceneController, curve: Curves.easeInOut),
     );
@@ -103,6 +110,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
     _trustGlow = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _trustPulseController, curve: Curves.easeInOut),
+    );
+
+    _continueGlow = Tween<double>(begin: 1.0, end: 1.2).animate(
+      CurvedAnimation(
+          parent: _continuePulseController, curve: Curves.easeInOut),
     );
 
     _sceneController.forward();
@@ -131,6 +143,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _backgroundController.dispose();
     _particleController.dispose();
     _trustPulseController.dispose();
+    _continuePulseController.dispose();
     _messageTimer?.cancel();
     super.dispose();
   }
@@ -144,66 +157,22 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _isTransitioning = true;
 
     // Show immediate visual feedback
+    print('🎮 Starting choice selection: ${choice.id}');
     await _showChoiceFeedback(choice);
 
-    // Show consequences in a popup dialog (like BitLife)
+    // Show consequences in popup dialog and handle all transitions automatically
     await _showConsequencesDialog(choice);
 
-    // Apply stat changes with visual effects
+    // Apply stat changes with visual effects after transition
     await _animateStatChanges(choice.statChanges);
 
-    // Update game state to the outcome scene
-    print('🔄 Making choice: ${choice.id}');
-    _gameService.makeChoice(choice.id);
-
-    // Get the outcome scene (this will be the consequence scene)
-    final outcomeScene = _gameService.currentScene;
-    print(
-        '📄 Outcome scene: ${outcomeScene?.id}, isEnding: ${outcomeScene?.isEnding}');
-
-    if (outcomeScene != null) {
-      // Show the consequence scene with proper outcome
-      await _showChoiceOutcome(outcomeScene);
-
-      // Wait a moment to let user read the outcome scene
-      await Future.delayed(const Duration(seconds: 3));
-
-      // Auto-advance to next scene after showing consequences (like BitLife)
-      if (outcomeScene.nextSceneId != null &&
-          outcomeScene.nextSceneId!.isNotEmpty) {
-        print('🔄 Auto-advancing to next scene: ${outcomeScene.nextSceneId}');
-        print(
-            '📍 Current scene before advance: ${_gameService.currentScene?.id}');
-
-        // Check if the target scene exists before advancing
-        final nextScene =
-            _gameService.currentMission?.getScene(outcomeScene.nextSceneId!);
-        if (nextScene != null) {
-          _gameService.gameState.currentSceneId = outcomeScene.nextSceneId!;
-
-          if (mounted) {
-            setState(() {});
-            print(
-                '✅ Successfully advanced to: ${_gameService.currentScene?.id}');
-            print(
-                '📝 New scene text: ${_gameService.currentScene?.narratorText}');
-            print(
-                '🎯 New scene has choices: ${_gameService.currentScene?.hasChoices}');
-
-            // Add a small delay to ensure the UI updates properly
-            await Future.delayed(const Duration(milliseconds: 100));
-          }
-        } else {
-          print('❌ Target scene ${outcomeScene.nextSceneId} not found!');
-          // Try to auto-continue to the next logical scene
-          await _autoContinueStory();
-        }
-      } else {
-        print(
-            '⚠️ No next scene ID found for outcome scene: ${outcomeScene.id}');
-        // Try to auto-continue to the next logical scene
-        await _autoContinueStory();
-      }
+    // Force UI refresh to show new scene
+    if (mounted) {
+      setState(() {});
+      print(
+          '🔄 UI refreshed after choice. Current scene: ${_gameService.currentScene?.id}');
+      print('📝 Scene text: ${_gameService.currentScene?.narratorText}');
+      print('🎯 Has choices: ${_gameService.currentScene?.hasChoices}');
     }
 
     _isTransitioning = false;
@@ -330,13 +299,37 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             ],
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Continue'),
-              style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFF00FF88),
-                textStyle: const TextStyle(fontWeight: FontWeight.bold),
-              ),
+            // Auto-close after 2 seconds - no manual button needed
+            Builder(
+              builder: (context) {
+                Future.delayed(const Duration(seconds: 2), () {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.of(context).pop();
+                  }
+                });
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                            const Color(0xFF00FF88)),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Continuing automatically...',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         );
@@ -344,7 +337,22 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     );
 
     // Wait a moment after dialog closes
-    await Future.delayed(const Duration(milliseconds: 300));
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    print('🔄 Dialog closed, now making choice...');
+
+    // Make the choice - this will automatically transition to the outcome scene
+    _gameService.makeChoice(choice.id);
+
+    // Get the new scene (should be the outcome scene now)
+    final newScene = _gameService.currentScene;
+    print('📄 Scene after choice: ${newScene?.id}');
+
+    // Force UI update to show the outcome scene
+    if (mounted) {
+      setState(() {});
+      print('✅ UI updated to show outcome scene');
+    }
   }
 
   Future<void> _animateStatChanges(StatChanges changes) async {
@@ -870,44 +878,80 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     final scene = _gameService.currentScene;
     if (scene == null) return Container();
 
-    // Don't show choices for outcome scenes (S03, S04, S05+) - they auto-advance
+    print('🎯 _buildChoices called for scene: ${scene.id}');
+    print('📝 Scene text: ${scene.narratorText}');
+    print('🎮 Scene has choices: ${scene.hasChoices}');
+
+    // Show Continue button for outcome scenes (S03, S04, S05+) that don't have choices
     if (scene.id.contains('_S03') ||
         scene.id.contains('_S04') ||
         scene.id.contains('_S05') ||
-        scene.id.contains('_S06')) {
+        scene.id.contains('_S06') ||
+        scene.id.contains('_S07')) {
       return Container(
         margin: const EdgeInsets.symmetric(horizontal: 20),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.blue.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: Colors.blue.withOpacity(0.3),
-              width: 1,
+        child: ScaleTransition(
+          scale: _continueGlow,
+          child: GestureDetector(
+            onTap: _onContinuePressed,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 24),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF00FF88), Color(0xFF00DD77)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF00FF88).withOpacity(0.4),
+                    blurRadius: 12,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.arrow_forward_rounded,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    scene.id.contains('_S03')
+                        ? 'Continue Your Journey'
+                        : scene.id.contains('_S04')
+                            ? 'Keep Learning'
+                            : scene.id.contains('_S05')
+                                ? 'Next Lesson'
+                                : scene.id.contains('_S06')
+                                    ? 'Almost There'
+                                    : 'Continue',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(
+                      Icons.touch_app_rounded,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          child: const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
-                ),
-              ),
-              SizedBox(width: 12),
-              Text(
-                'Continuing story...',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.blue,
-                ),
-              ),
-            ],
           ),
         ),
       );
@@ -1193,11 +1237,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    // Check if we should auto-advance from the current scene
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkAutoAdvance();
-    });
-
     return Scaffold(
       body: Stack(
         children: [
@@ -1279,31 +1318,14 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     return (currentIndex + 1) / totalScenes;
   }
 
-  void _checkAutoAdvance() {
-    if (_isTransitioning) return;
-
+  void _onContinuePressed() {
     final scene = _gameService.currentScene;
-    if (scene == null) return;
+    if (scene == null || scene.nextSceneId == null) return;
 
-    // Auto-advance from intermediate scenes (S04, S05, etc.) that don't have choices
-    if ((scene.id.contains('_S04') ||
-            scene.id.contains('_S05') ||
-            scene.id.contains('_S06') ||
-            scene.id.contains('_S07')) &&
-        scene.nextSceneId != null &&
-        !scene.hasChoices &&
-        !scene.isEnding) {
-      print('🔄 Auto-advancing from intermediate scene: ${scene.id}');
-      _isTransitioning = true;
+    print('➡️ Continue pressed - advancing to: ${scene.nextSceneId}');
+    _gameService.gameState.currentSceneId = scene.nextSceneId!;
 
-      Future.delayed(const Duration(seconds: 4), () {
-        if (mounted) {
-          print('➡️ Advancing to: ${scene.nextSceneId}');
-          _gameService.gameState.currentSceneId = scene.nextSceneId!;
-          setState(() {});
-          _isTransitioning = false;
-        }
-      });
-    }
+    setState(() {});
+    print('✅ Advanced to: ${_gameService.currentScene?.id}');
   }
 }

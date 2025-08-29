@@ -125,9 +125,9 @@ class GameService {
             '📊 After: Trust=${_gameState.communityTrust}, Score=${_gameState.milScore}, Integrity=${_gameState.personalIntegrity}');
 
         // Move to next scene if available
-        if (scene.nextSceneId != null) {
-          print('🔄 Moving to next scene: ${scene.nextSceneId}');
-          _gameState.currentSceneId = scene.nextSceneId!;
+        if (choice.nextSceneId != null && choice.nextSceneId!.isNotEmpty) {
+          print('🔄 Moving to next scene: ${choice.nextSceneId}');
+          _gameState.currentSceneId = choice.nextSceneId!;
         } else {
           print('⚠️ No next scene ID found');
         }
